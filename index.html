@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pondok Pesantren Darul 'Izzi Wadda'wah Semarang</title>
+    <link rel="stylesheet" href="styles/style.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-storage-compat.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Pondok Pesantren Darul 'Izzi Wadda'wah Semarang</h1>
+            <p>Formulir Pendaftaran Santri Baru</p>
+        </header>
+
+        <div class="welcome-banner">
+            Selamat Datang di Ponpes Darul 'Izzi Wadda'wah Semarang
+        </div>
+
+        <div class="card">
+            <div id="message" class="message"></div>
+
+            <!-- Login Section -->
+            <div id="loginSection" class="form-section active">
+                <h2>Login Sistem</h2>
+                
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" placeholder="Masukkan email">
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Masukkan password">
+                </div>
+                
+                <div class="button-group">
+                    <button onclick="login()">Login</button>
+                    <button onclick="showRegister()" class="btn-secondary">Daftar Akun Baru</button>
+                </div>
+
+                <div class="syarat-box">
+                    <h3>📋 Syarat Pendaftaran</h3>
+                    <ul>
+                        <li><strong>Kartu Keluarga (KK)</strong> - File PDF/Image</li>
+                        <li><strong>KTP Orang Tua</strong> - File PDF/Image</li>
+                        <li><strong>Ijazah Terakhir</strong> - File PDF/Image</li>
+                        <li><strong>Akte Kelahiran Anak</strong> - File PDF/Image</li>
+                        <li><strong>Pas Foto 3x4</strong> - File Image</li>
+                        <li><strong>Nomor HP Bapak dan Ibu</strong></li>
+                        <li><strong>Nama Lengkap Bapak & Ibu</strong></li>
+                        <li><strong>Nama Lengkap Anak</strong></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Register Section -->
+            <div id="registerSection" class="form-section">
+                <h2>Daftar Akun Baru</h2>
+                
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="regNama" placeholder="Nama lengkap orang tua">
+                </div>
+                
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" placeholder="Email aktif">
+                </div>
+                
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" placeholder="Password minimal 6 karakter">
+                </div>
+                
+                <div class="form-group">
+                    <label>Konfirmasi Password</label>
+                    <input type="password" id="regConfirmPassword" placeholder="Ulangi password">
+                </div>
+                
+                <div class="button-group">
+                    <button onclick="register()">Daftar</button>
+                    <button onclick="showLogin()" class="btn-secondary">Kembali ke Login</button>
+                </div>
+            </div>
+
+            <!-- User Form Section -->
+            <div id="userFormSection" class="form-section">
+                <div class="user-info">
+                    <p>Halo, <strong id="userName"></strong>! 👋</p>
+                    <button onclick="logout()" class="btn-secondary">Logout</button>
+                </div>
+
+                <h2>Formulir Pendaftaran Santri</h2>
+                
+                <form id="pendaftaranForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nama Lengkap Ayah *</label>
+                            <input type="text" id="namaAyah" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Nama Lengkap Ibu *</label>
+                            <input type="text" id="namaIbu" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Nama Lengkap Anak *</label>
+                        <input type="text" id="namaAnak" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Email Orang Tua *</label>
+                            <input type="email" id="emailOrtu" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Nomor HP Ayah *</label>
+                            <input type="tel" id="teleponAyah" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nomor HP Ibu *</label>
+                            <input type="tel" id="teleponIbu" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Tanggal Lahir Anak *</label>
+                            <input type="date" id="tanggalLahir" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Alamat Lengkap *</label>
+                        <textarea id="alamat" rows="3" required></textarea>
+                    </div>
+
+                    <!-- File Upload Section -->
+                    <div class="file-upload-section">
+                        <h3>📎 Upload Dokumen</h3>
+                        
+                        <div class="file-upload-group">
+                            <label>Kartu Keluarga (KK) *</label>
+                            <input type="file" id="fileKK" accept=".pdf,.jpg,.jpeg,.png" required>
+                            <small>Format: PDF, JPG, PNG (Maks. 2MB)</small>
+                        </div>
+
+                        <div class="file-upload-group">
+                            <label>KTP Ayah *</label>
+                            <input type="file" id="fileKTPAyah" accept=".pdf,.jpg,.jpeg,.png" required>
+                            <small>Format: PDF, JPG, PNG (Maks. 2MB)</small>
+                        </div>
+
+                        <div class="file-upload-group">
+                            <label>KTP Ibu *</label>
+                            <input type="file" id="fileKTPIbu" accept=".pdf,.jpg,.jpeg,.png" required>
+                            <small>Format: PDF, JPG, PNG (Maks. 2MB)</small>
+                        </div>
+
+                        <div class="file-upload-group">
+                            <label>Ijazah Terakhir *</label>
+                            <input type="file" id="fileIjazah" accept=".pdf,.jpg,.jpeg,.png" required>
+                            <small>Format: PDF, JPG, PNG (Maks. 2MB)</small>
+                        </div>
+
+                        <div class="file-upload-group">
+                            <label>Akte Kelahiran *</label>
+                            <input type="file" id="fileAkte" accept=".pdf,.jpg,.jpeg,.png" required>
+                            <small>Format: PDF, JPG, PNG (Maks. 2MB)</small>
+                        </div>
+
+                        <div class="file-upload-group">
+                            <label>Pas Foto 3x4 *</label>
+                            <input type="file" id="fileFoto" accept=".jpg,.jpeg,.png" required>
+                            <small>Format: JPG, PNG (Maks. 2MB)</small>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="submit">Kirim Pendaftaran</button>
+                    </div>
+                </form>
+
+                <div id="waInstruction" class="wa-instruction" style="display: none;">
+                    <h3>✅ Pendaftaran Berhasil!</h3>
+                    <p>Tunggu konfirmasi dari admin, kemudian chat WhatsApp untuk pembayaran:</p>
+                    <p class="wa-number">0877 4567 2106</p>
+                    <p><strong>📞 PENTING:</strong> Pembayaran hanya diterima setelah chat WhatsApp</p>
+                    <button onclick="openWhatsApp()" class="btn-wa">💬 Chat WhatsApp Sekarang</button>
+                </div>
+            </div>
+
+            <!-- Admin Panel -->
+            <div id="adminPanel" class="form-section">
+                <div class="user-info">
+                    <p>Halo, <strong id="adminName"></strong> 👨‍💼 (Admin)</p>
+                    <button onclick="logout()" class="btn-secondary">Logout</button>
+                </div>
+
+                <h2>Panel Admin - Data Pendaftar</h2>
+                
+                <div class="admin-controls">
+                    <button onclick="loadAdminData()" class="btn-success">🔄 Refresh Data</button>
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Cari nama...">
+                        <button onclick="searchData()">🔍 Cari</button>
+                    </div>
+                </div>
+                
+                <div id="adminData">
+                    <table class="pendaftar-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Anak</th>
+                                <th>Orang Tua</th>
+                                <th>Email</th>
+                                <th>Telepon</th>
+                                <th>Status</th>
+                                <th>Tanggal</th>
+                                <th>Dokumen</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2024 Pondok Pesantren Darul 'Izzi Wadda'wah Semarang. Semua hak dilindungi.</p>
+        </footer>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/database.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
